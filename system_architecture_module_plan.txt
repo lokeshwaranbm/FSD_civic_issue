@@ -1,0 +1,281 @@
+CIVIC ISSUE REPORTING AND MANAGEMENT SYSTEM
+System Architecture and Module Planning (Phase 1)
+Date: 2026-03-08
+
+1) HIGH-LEVEL ARCHITECTURE
+
+Client Layer
+- Frontend: React + TypeScript + Vite
+- Role-based interfaces: Citizen, Staff, Admin
+
+API Layer
+- Backend: Node.js + Express + TypeScript
+- Responsibilities:
+  - Authentication/authorization
+  - Issue lifecycle management
+  - Staff assignment and workflow
+  - Notifications and SLA checks
+  - Analytics endpoints for dashboard
+
+Data Layer
+- Database: MongoDB
+- ODM: Mongoose
+- Core collections: users, departments, issues, comments, activities, notifications, feedback, votes
+
+AI Service Layer
+- Existing Flask service for image captioning/classification
+- Integrated from backend via HTTP API
+
+Storage/Infra (initial)
+- Local image storage (development)
+- Optional cloud storage later (Cloudinary/S3)
+
+
+2) BACKEND MODULE BOUNDARIES
+
+A) auth module
+- Register citizen
+- Login for all roles
+- JWT access/refresh token handling
+- Password hashing and validation
+- Middleware: authenticate + role guard
+
+B) users module
+- Profile read/update
+- Admin creates/manages staff
+- Activate/deactivate users
+
+C) departments module
+- Department/category CRUD
+- SLA hours per department
+- Staff-to-department mapping
+
+D) issues module
+- Create issue (citizen)
+- Upload issue image
+- Auto-categorization hook (AI service)
+- Admin assignment to staff
+- Staff status updates
+- Resolution proof upload
+- Citizen feedback after resolution
+
+E) comments module
+- Add/view comments per issue
+- Role-based visibility for internal notes
+
+F) notifications module
+- In-app notifications
+- Trigger on assignment, status changes, SLA warnings
+- Mark as read / unread count
+
+G) analytics module
+- Admin dashboard KPIs
+- Status distribution, trend charts
+- SLA compliance and average resolution time
+
+
+3) MONGODB DATA MODEL PLAN
+
+users
+- _id
+- name
+- email (unique)
+- passwordHash
+- role: citizen | staff | admin
+- phone
+- departmentId (optional)
+- isActive
+- createdAt, updatedAt
+
+indexes:
+- unique(email)
+- role
+- departmentId
+
+departments
+- _id
+- name (unique)
+- description
+- slaHours
+- isActive
+- createdAt, updatedAt
+
+indexes:
+- unique(name)
+
+issues
+- _id
+- title
+- description
+- category
+- status: pending | assigned | in_progress | resolved | rejected
+- priority: low | medium | high
+- locationText
+- geo: { type: "Point", coordinates: [lng, lat] }
+- imageUrl
+- reportedBy
+- assignedTo (optional)
+- departmentId
+- slaDeadline
+- isOverdue
+- resolutionNote
+- resolutionImageUrl
+- resolvedAt
+- rejectionReason
+- upvoteCount
+- createdAt, updatedAt
+
+indexes:
+- status + createdAt
+- assignedTo + status
+- reportedBy + createdAt
+- departmentId + status
+- isOverdue
+- geo (2dsphere)
+
+issueActivities
+- _id
+- issueId
+- userId
+- actionType
+- oldValue
+- newValue
+- message
+- createdAt
+
+comments
+- _id
+- issueId
+- userId
+- message
+- isInternal
+- createdAt, updatedAt
+
+notifications
+- _id
+- userId
+- issueId (optional)
+- type
+- title
+- message
+- priority
+- read
+- createdAt
+
+feedback
+- _id
+- issueId
+- userId
+- rating (1-5)
+- comment
+- createdAt
+
+unique:
+- issueId + userId
+
+issueVotes
+- _id
+- issueId
+- userId
+- createdAt
+
+unique:
+- issueId + userId
+
+
+4) ROLE-WISE API PLANNING (INITIAL)
+
+Auth
+- POST /api/auth/register
+- POST /api/auth/login
+- POST /api/auth/refresh
+- POST /api/auth/logout
+
+Citizen
+- POST /api/issues
+- GET /api/issues/my
+- GET /api/issues/:id
+- POST /api/issues/:id/vote
+- POST /api/issues/:id/comments
+- POST /api/issues/:id/feedback
+- GET /api/notifications/me
+
+Staff
+- GET /api/issues/assigned/me
+- PATCH /api/issues/:id/status
+- PATCH /api/issues/:id/resolve
+- POST /api/issues/:id/resolution-proof
+- GET /api/notifications/me
+
+Admin
+- GET /api/issues
+- PATCH /api/issues/:id/assign
+- GET /api/users/staff
+- POST /api/users/staff
+- PATCH /api/users/:id
+- GET /api/departments
+- POST /api/departments
+- PATCH /api/departments/:id
+- GET /api/analytics/overview
+- GET /api/analytics/trends
+
+
+5) SLA + PRIORITY RULES (INITIAL)
+
+SLA defaults (hours)
+- Roads & Infrastructure: 48
+- Water Supply: 24
+- Electricity & Power: 12
+- Sanitation & Waste: 36
+- Public Works: 48
+- General: 72
+
+Priority defaults
+- low: 0-4 votes
+- medium: 5-9 votes
+- high: 10+ votes
+
+Status flow
+- pending -> assigned -> in_progress -> resolved
+- pending/assigned/in_progress -> rejected (admin only)
+
+
+6) DEVELOPMENT EXECUTION PLAN (STEP-BY-STEP)
+
+Step 1 (next): Backend foundation
+- Initialize backend project (TypeScript + Express)
+- Add env config and MongoDB connection
+- Add folder structure and base middlewares
+- Add health endpoint
+
+Step 2: Auth module
+- User model and auth routes
+- Register/login with JWT
+- Role middleware
+
+Step 3: Issue module core
+- Issue model and create/list/detail APIs
+- Pagination/filter/sort support
+
+Step 4: Assignment + workflow
+- Admin assigns issue
+- Staff status updates
+- Activity history records
+
+Step 5: Notifications + SLA
+- Notification model and APIs
+- SLA checks and overdue warnings
+
+Step 6: Analytics + frontend integration
+- Dashboard API
+- Replace mock data with backend APIs
+
+
+7) CURRENT DECISION LOCK
+
+Chosen stack:
+- Frontend: React + TypeScript + Vite (existing)
+- Backend: Node.js + Express + TypeScript
+- Database: MongoDB
+
+This file captures the approved architecture baseline. Implementation starts with Step 1 backend scaffolding.

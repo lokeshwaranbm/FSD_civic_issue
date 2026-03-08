@@ -1,0 +1,352 @@
+CIVIC ISSUE REPORTING SYSTEM - CITIZEN MOBILE UI/UX DESIGN SPEC
+Version: 1.0
+Date: 2026-03-08
+
+GOAL
+Design a mobile-first, low-friction interface for citizens to report civic issues in under 30 seconds, track progress, and receive updates clearly.
+
+PRIMARY UX PRINCIPLES
+1) Mobile-first, thumb-friendly interaction
+2) Minimal cognitive load (few fields, guided flow)
+3) Accessible for all age groups including elderly users
+4) High visual clarity with icon + color + status text
+5) Fast reporting as the top system priority
+
+GLOBAL DESIGN SYSTEM (CITIZEN APP)
+
+A) Layout
+- Single-column layout for phones
+- Safe-area support for notches and bottom gestures
+- Primary actions pinned near bottom when possible
+- Minimum touch target: 44x44 px
+- Consistent horizontal padding: 16 px
+- Vertical rhythm: 8 px grid
+
+B) Typography
+- Large readable text sizes
+- Headline: 24 px
+- Section titles: 18 px
+- Body: 16 px
+- Secondary labels: 14 px
+- High contrast text/background combinations
+
+C) Color Semantics (Status)
+- Pending: Amber
+- Assigned/In Progress: Blue
+- Resolved: Green
+- Rejected/Attention: Red
+
+D) Iconography
+Use clear line icons + text labels together for accessibility:
+- Garbage: trash icon
+- Road Damage: road/pothole icon
+- Water Leakage: droplet icon
+- Street Light Failure: bulb icon
+- Drainage Blockage: drain/wave icon
+
+E) Navigation
+Bottom tab navigation with 5 items:
+1. Home
+2. My Complaints
+3. Report (center highlighted)
+4. Notifications
+5. Profile
+
+F) Accessibility
+- All inputs with visible labels
+- VoiceOver/TalkBack-friendly control names
+- Do not rely on color alone (always include text badge)
+- Large buttons and short action labels
+- Clear error messages in plain language
+
+--------------------------------------------------
+SCREEN 1: HOME DASHBOARD
+--------------------------------------------------
+
+Purpose
+- Quick entry point to report issue and view current complaint state.
+
+Layout Structure (top to bottom)
+1) Header block
+   - Greeting: "Hello, <Citizen Name>"
+   - Subtext: "Report city issues quickly"
+
+2) Primary CTA card
+   - Very large button: "Report Issue"
+   - Full-width, high contrast
+   - Optional small note: "Takes less than 30 seconds"
+
+3) Quick Categories grid (2 columns)
+   - Garbage
+   - Road Damage
+   - Water Leakage
+   - Street Light Failure
+   - Drainage Blockage
+   Each tile includes icon + label and directly opens Report screen with category preselected.
+
+4) Recent Complaints summary card
+   - Counts: Pending, In Progress, Resolved
+   - Last 2 complaint snippets with status badge
+   - "View all" link to My Complaints
+
+5) Bottom nav bar
+
+Design Logic
+- Home removes decision fatigue by giving one dominant action.
+- Category shortcuts reduce report submission time.
+- Summary card reassures user that complaints are tracked.
+
+--------------------------------------------------
+SCREEN 2: REPORT ISSUE (30-SECOND FLOW)
+--------------------------------------------------
+
+Purpose
+- Ultra-fast complaint submission with minimum typing.
+
+Flow Steps in one screen (stacked cards)
+Step 1: Category selection (required)
+- Horizontal chips with icon + label
+- Preselected if user entered via quick category
+
+Step 2: Photo input (required preferred)
+- Two large buttons side by side:
+  - Open Camera
+  - Choose from Gallery
+- Show thumbnail preview after selection
+
+Step 3: Location (required)
+- Primary button: "Use My Current Location"
+- Auto-detect GPS and show success state
+- Optional manual address input field below
+
+Step 4: Description (optional but encouraged)
+- Multiline textbox placeholder:
+  "Add short details (landmark, severity, hazards)"
+- Character hint: "Keep it brief"
+
+Step 5: Submit
+- Sticky bottom button: "Submit Complaint"
+- On submit: loading state then success sheet with generated Issue ID
+
+Validation and Error UX
+- If category missing: inline message
+- If location unavailable: show retry + manual address fallback
+- If photo missing: allow submit but show recommendation
+
+Design Logic
+- Camera + GPS first because they provide highest-quality report data quickly.
+- Optional detailed typing prevents drop-offs.
+- Sticky submit keeps conversion high.
+
+--------------------------------------------------
+SCREEN 3: ISSUE TRACKING (TIMELINE VIEW)
+--------------------------------------------------
+
+Purpose
+- Build trust through transparent progress visibility.
+
+Layout
+1) Issue info header card
+   - Issue ID
+   - Category
+   - Reported date/time
+   - Location
+
+2) Status badge row
+   - Current status highlighted (Pending / Assigned / In Progress / Resolved)
+
+3) Vertical timeline component
+   Nodes in order:
+   - Complaint Submitted
+   - Assigned to Staff
+   - In Progress
+   - Resolved
+
+   Each node includes:
+   - Stage title
+   - Timestamp
+   - Optional staff note/update text
+   - Completion state (done/current/upcoming)
+
+4) Staff updates panel
+   - Short update logs from staff
+   - Resolution proof preview when resolved
+
+Design Logic
+- Timeline is more understandable than technical status codes.
+- Timestamped events increase confidence and reduce repeated support calls.
+
+--------------------------------------------------
+SCREEN 4: MY COMPLAINTS
+--------------------------------------------------
+
+Purpose
+- Give citizens a simple history and filterable complaint list.
+
+Layout
+1) Top filters (chip tabs)
+- All
+- Pending
+- In Progress
+- Resolved
+
+2) Complaint list cards (scroll)
+Each card contains:
+- Issue type with icon
+- Location (single line + ellipsis)
+- Status badge (color + text)
+- Date submitted
+- Issue ID (small)
+- Tap card to open Tracking screen
+
+3) Empty state
+- Friendly message and "Report New Issue" button
+
+Pagination/Loading
+- Infinite scroll or "Load more" button
+- Skeleton cards while loading
+
+Design Logic
+- Filter chips reduce search effort.
+- Consistent cards enable quick visual scanning.
+
+--------------------------------------------------
+SCREEN 5: NOTIFICATIONS
+--------------------------------------------------
+
+Purpose
+- Central place for updates without forcing users to open each issue.
+
+Layout
+1) Notification list grouped by date (Today / Earlier)
+
+2) Notification item
+- Icon based on type (assignment, progress, resolved)
+- Title (short)
+- One-line message
+- Time label
+- Unread dot indicator
+
+3) Top action
+- "Mark all as read"
+
+4) Tap behavior
+- Opens related issue tracking page
+
+Design Logic
+- Short, scannable messages help users stay informed quickly.
+- Deep-linking from notification to issue reduces navigation effort.
+
+--------------------------------------------------
+SCREEN 6: PROFILE
+--------------------------------------------------
+
+Purpose
+- Provide citizen account details and account actions.
+
+Layout
+1) Profile header
+- Avatar placeholder
+- Citizen name
+- Phone number
+
+2) Complaint history summary
+- Total reported
+- Resolved count
+- In-progress count
+
+3) Feedback section
+- "Rate app experience"
+- "Send suggestion"
+
+4) Account actions
+- Edit profile
+- Language preference
+- Logout (prominent but safe)
+
+Design Logic
+- Lightweight profile avoids complexity while still supporting trust and feedback loop.
+
+--------------------------------------------------
+MOBILE INTERACTION DETAILS
+--------------------------------------------------
+
+A) Fast Reporting Optimization (target <30s)
+- Default values where possible
+- Pre-filled category from Home quick action
+- GPS one-tap capture
+- Minimal mandatory fields
+- Immediate visual success and Issue ID generation
+
+B) Form Usability
+- Single-screen form (no multi-step wizard unless strictly needed)
+- Inline validation only
+- Preserve user input on temporary failures
+
+C) Performance
+- Lazy load images
+- Compress photos before upload
+- Show progress indicators for uploads/network calls
+
+D) Trust & Transparency
+- Always show issue ID after submission
+- Timeline status and latest staff update visible
+- Notification history retained
+
+--------------------------------------------------
+COMPONENT HIERARCHY (IMPLEMENTATION-READY)
+--------------------------------------------------
+
+CitizenAppShell
+- MobileHeader
+- MobileContent
+- BottomNav
+
+HomeScreen
+- WelcomeCard
+- ReportIssuePrimaryButton
+- QuickCategoryGrid
+- RecentComplaintsSummaryCard
+
+ReportIssueScreen
+- CategorySelectorChips
+- PhotoUploadCard
+- LocationCaptureCard
+- OptionalAddressField
+- DescriptionInput
+- SubmitComplaintStickyButton
+
+IssueTrackingScreen
+- IssueMetaCard
+- StatusBadge
+- TimelineTracker
+- StaffUpdatesList
+
+MyComplaintsScreen
+- StatusFilterChips
+- ComplaintList
+- ComplaintCard
+- EmptyState
+
+NotificationsScreen
+- NotificationList
+- NotificationItem
+- MarkAllReadAction
+
+ProfileScreen
+- CitizenProfileHeader
+- ComplaintHistoryStats
+- FeedbackActions
+- AccountActions
+
+--------------------------------------------------
+CITIZEN EXPERIENCE OUTCOME
+--------------------------------------------------
+
+This UI is intentionally simple and action-oriented:
+- Citizens can report quickly without typing long details.
+- Citizens can understand progress through a timeline model.
+- Citizens can find all complaints and updates in seconds.
+- Elderly users benefit from larger controls, reduced clutter, and clear labels.
+
+End of specification.
